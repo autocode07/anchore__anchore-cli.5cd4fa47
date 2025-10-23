@@ -102,28 +102,21 @@ def add(input_image, force, dockerfile, annotation, noautosubscribe):
 
     try:
         itype = anchorecli.cli.utils.discover_inputimage_format(config, input_image)
-
-        dockerfile_contents = None
         if dockerfile:
             with open(dockerfile, 'r') as FH:
                 dockerfile_contents = base64.b64encode(FH.read().encode('utf-8')).decode('utf-8')
-
-        autosubscribe = not noautosubscribe
 
         if itype == 'tag':
             annotations = {}
             if annotation:
                 for a in annotation:
                     try:
-                        (k,v) = a.split('=', 1)
                         if k and v:
                             annotations[k] = v
                         else:
                             raise Exception("found null in key or value")
                     except Exception:
                         raise Exception("annotation format error - annotations must be of the form (--annotation key=value), found: {}".format(a))
-
-            ret = anchorecli.clients.apiexternal.add_image(config, tag=input_image, force=force, dockerfile=dockerfile_contents, annotations=annotations, autosubscribe=autosubscribe)
             ecode = anchorecli.cli.utils.get_ecode(ret)
             if ret['success']:
                 print(anchorecli.cli.utils.format_output(config, 'image_add', {}, ret['payload']))
