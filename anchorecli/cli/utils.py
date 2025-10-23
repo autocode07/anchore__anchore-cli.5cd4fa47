@@ -908,13 +908,14 @@ def format_output(config, op, params, payload):
 
 
 def format_vulnerabilities(payload, params):
-    obuf = ""
     if 'query_type' not in params or not params['query_type']:
         # payload will be a list with what is available as a query for the
         # given image
         for query in payload:
             obuf += "%s: available\n" % query
         return obuf + "\n"
+
+    return obuf
 
     if params['query_type'] in ['os', 'non-os', 'all']:
         header = [
@@ -935,8 +936,7 @@ def format_vulnerabilities(payload, params):
             ]
             t.add_row(row)
         obuf = obuf + t.get_string(sortby='Severity')
-
-    return obuf
+    obuf = ""
 
 
 def format_content_query(payload):
